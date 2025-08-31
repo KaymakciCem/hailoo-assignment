@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Supermarket Checkout System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+        
+        .content {
+            padding: 30px;
+        }
+        
+        .section {
+            margin-bottom: 30px;
+            padding: 20px;
+            border: 1px solid #e0e0e0;
+            border-radius: 10px;
+            background: #fafafa;
+        }
+        
+        .section h2 {
+            color: #333;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #4facfe;
+            padding-bottom: 10px;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #555;
+        }
+        
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: #4facfe;
+        }
+        
+        .btn {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: transform 0.2s;
+            margin-right: 10px;
+            margin-bottom: 10px;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+        
+        .btn-danger {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a24 100%);
+        }
+        
+        .btn-success {
+            background: linear-gradient(135deg, #56ab2f 0%, #a8e6cf 100%);
+        }
+        
+        .pricing-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .pricing-table th, .pricing-table td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        
+        .pricing-table th {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            font-weight: 600;
+        }
+        
+        .pricing-table tr:nth-child(even) {
+            background: #f8f9fa;
+        }
+        
+        .checkout-summary {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            margin-top: 20px;
+        }
+        
+        .total {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #4facfe;
+            text-align: center;
+            margin: 20px 0;
+        }
+        
+        .savings {
+            color: #56ab2f;
+            font-weight: 600;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        
+        .scanned-items {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+        }
+        
+        .scanned-items h4 {
+            margin-bottom: 10px;
+            color: #333;
+        }
+        
+        .item-tag {
+            display: inline-block;
+            background: #4facfe;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 20px;
+            margin: 2px;
+            font-size: 14px;
+        }
+        
+        .alert {
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            font-weight: 600;
+        }
+        
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        
+        @media (max-width: 768px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .header h1 {
+                font-size: 2em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🛒 Supermarket Checkout System</h1>
+            <p>Scan items and calculate totals with special offers</p>
+        </div>
+        
+        <div class="content">
+            <div class="grid">
+                <div class="section">
+                    <h2>📦 Add Items to Cart</h2>
+                    <div class="form-group">
+                        <label for="itemSelect">Select Item:</label>
+                        <select id="itemSelect">
+                            <option value="Apple">Apple - $30 (2 for $45)</option>
+                            <option value="Banana">Banana - $50 (3 for $130)</option>
+                            <option value="Peach">Peach - $60</option>
+                            <option value="Kiwi">Kiwi - $20</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="quantity">Quantity:</label>
+                        <input type="number" id="quantity" value="1" min="1">
+                    </div>
+                    <button class="btn btn-success" onclick="addItemsToCart()">Add to Cart</button>
+                </div>
+                
+                <div class="section">
+                    <h2>💰 Current Cart</h2>
+                    <div id="cartSummary">
+                        <p>No items scanned yet.</p>
+                    </div>
+                    <button class="btn btn-danger" onclick="clearCart()">Clear Cart</button>
+                    <button class="btn btn-success" onclick="calculateTotal()">Calculate Total</button>
+                    <button class="btn btn-success" onclick="processPayment()">💳 Process Payment</button>
+                </div>
+            </div>
+            
+            <div class="section">
+                <h2>🏷️ Pricing Table</h2>
+                <button class="btn" onclick="refreshProductCatalog()" style="margin-bottom: 15px;">🔄 Refresh Catalog</button>
+                <table class="pricing-table">
+                    <thead>
+                        <tr>
+                            <th>Item</th>
+                            <th>Price for 1 item</th>
+                            <th>Special Offer</th>
+                            <th>Stock Quantity</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Apple</td>
+                            <td>$30</td>
+                            <td>2 for $45</td>
+                            <td id="apple-stock">100</td>
+                        </tr>
+                        <tr>
+                            <td>Banana</td>
+                            <td>$50</td>
+                            <td>3 for $130</td>
+                            <td id="banana-stock">150</td>
+                        </tr>
+                        <tr>
+                            <td>Peach</td>
+                            <td>$60</td>
+                            <td>-</td>
+                            <td id="peach-stock">75</td>
+                        </tr>
+                        <tr>
+                            <td>Kiwi</td>
+                            <td>$20</td>
+                            <td>-</td>
+                            <td id="kiwi-stock">200</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            
+            <div id="checkoutResult" style="display: none;"></div>
+            
+            <div class="section">
+                <h2>📊 Purchase History</h2>
+                <button class="btn" onclick="loadTransactions()">Load Purchases</button>
+                <button class="btn" onclick="loadRevenueStats()">Revenue Stats</button>
+                <div id="transactionHistory" style="display: none;"></div>
+            </div>
+            
+            <div class="section">
+                <h2>⚙️ Management</h2>
+                <div class="grid">
+                    <div>
+                        <h3>Update Item Price</h3>
+                        <div class="form-group">
+                            <label for="updateItem">Item:</label>
+                            <select id="updateItem">
+                                <option value="Apple">Apple</option>
+                                <option value="Banana">Banana</option>
+                                <option value="Peach">Peach</option>
+                                <option value="Kiwi">Kiwi</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="newPrice">New Price:</label>
+                            <input type="number" id="newPrice" step="0.01" min="0">
+                        </div>
+                        <button class="btn" onclick="updatePrice()">Update Price</button>
+                    </div>
+                    
+                    <div>
+                        <h3>Update Special Offer</h3>
+                        <div class="form-group">
+                            <label for="updateOfferItem">Item:</label>
+                            <select id="updateOfferItem">
+                                <option value="Apple">Apple</option>
+                                <option value="Banana">Banana</option>
+                                <option value="Peach">Peach</option>
+                                <option value="Kiwi">Kiwi</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="newOffer">New Offer (e.g., "2 for 45"):</label>
+                            <input type="text" id="newOffer" placeholder="2 for 45">
+                        </div>
+                        <button class="btn" onclick="updateOffer()">Update Offer</button>
+                    </div>
+                </div>
+                
+                <div class="grid" style="margin-top: 20px;">
+                    <div>
+                        <h3>Update Item Quantity</h3>
+                        <div class="form-group">
+                            <label for="updateQuantityItem">Item:</label>
+                            <select id="updateQuantityItem">
+                                <option value="Apple">Apple</option>
+                                <option value="Banana">Banana</option>
+                                <option value="Peach">Peach</option>
+                                <option value="Kiwi">Kiwi</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="newQuantity">New Quantity:</label>
+                            <input type="number" id="newQuantity" min="0">
+                        </div>
+                        <button class="btn" onclick="updateQuantity()">Update Quantity</button>
+                    </div>
+                    
+                    <div>
+                        <h3>Add New Product</h3>
+                        <div class="form-group">
+                            <label for="newProductName">Product Name:</label>
+                            <input type="text" id="newProductName" placeholder="Orange">
+                        </div>
+                        <div class="form-group">
+                            <label for="newProductPrice">Price:</label>
+                            <input type="number" id="newProductPrice" step="0.01" min="0" placeholder="35.0">
+                        </div>
+                        <div class="form-group">
+                            <label for="newProductOffer">Special Offer (optional):</label>
+                            <input type="text" id="newProductOffer" placeholder="3 for 90">
+                        </div>
+                        <div class="form-group">
+                            <label for="newProductQuantity">Initial Quantity:</label>
+                            <input type="number" id="newProductQuantity" min="0" value="0">
+                        </div>
+                        <button class="btn" onclick="addNewProduct()">Add Product</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = '/api/checkout';
+        
+        function showAlert(message, type = 'success') {
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `alert alert-${type}`;
+            alertDiv.textContent = message;
+            
+            const content = document.querySelector('.content');
+            content.insertBefore(alertDiv, content.firstChild);
+            
+            setTimeout(() => alertDiv.remove(), 5000);
+        }
+        
+        function addItemsToCart() {
+            const itemName = document.getElementById('itemSelect').value;
+            
+            if (!itemName) {
+                showAlert('Please select an item', 'error');
+                return;
+            }
+            
+            const quantity = parseInt(document.getElementById('quantity').value);
+            
+            if (quantity < 1) {
+                showAlert('Please enter a valid quantity', 'error');
+                return;
+            }
+            
+            fetch(`${API_BASE}/cart/add-items`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ itemName: itemName, quantity: quantity })
+            })
+            .then(response => response.text())
+            .then(result => {
+                showAlert(result);
+                updateCartSummary();
+                document.getElementById('quantity').value = '1'; // Reset quantity
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                showAlert('Error adding items to cart: ' + error.message, 'error');
+            });
+        }
+        
+        async function updateCartSummary() {
+            try {
+                const response = await fetch(`${API_BASE}/scanned`);
+                const scannedItems = await response.json();
+                
+                const cartSummary = document.getElementById('cartSummary');
+                if (scannedItems.length === 0) {
+                    cartSummary.innerHTML = '<p>No items scanned yet.</p>';
+                } else {
+                    const itemCounts = {};
+                    scannedItems.forEach(item => {
+                        itemCounts[item] = (itemCounts[item] || 0) + 1;
+                    });
+                    
+                    let html = '<div class="scanned-items">';
+                    html += '<h4>Scanned Items:</h4>';
+                    Object.entries(itemCounts).forEach(([item, count]) => {
+                        html += `<span class="item-tag">${count}x ${item}</span>`;
+                    });
+                    html += '</div>';
+                    cartSummary.innerHTML = html;
+                }
+            } catch (error) {
+                console.error('Error updating cart summary:', error);
+            }
+        }
+        
+        async function clearCart() {
+            try {
+                const response = await fetch(`${API_BASE}/cart/clear`, {
+                    method: 'DELETE'
+                });
+                
+                if (response.ok) {
+                    showAlert('Cart cleared successfully');
+                    updateCartSummary();
+                    document.getElementById('checkoutResult').style.display = 'none';
+                } else {
+                    const error = await response.text();
+                    showAlert(error, 'error');
+                }
+            } catch (error) {
+                showAlert('Error clearing cart: ' + error.message, 'error');
+            }
+        }
+        
+        async function calculateTotal() {
+            try {
+                const response = await fetch(`${API_BASE}/total`);
+                const result = await response.json();
+                
+                const checkoutResult = document.getElementById('checkoutResult');
+                checkoutResult.style.display = 'block';
+                
+                let html = '<div class="checkout-summary">';
+                html += '<h2>🧾 Checkout Summary</h2>';
+                html += `<div class="total">Total: $${result.total.toFixed(2)}</div>`;
+                
+                if (result.savings > 0) {
+                    html += `<div class="savings">💰 You saved: $${result.savings.toFixed(2)}</div>`;
+                }
+                
+                if (result.items && result.items.length > 0) {
+                    html += '<h3>Item Breakdown:</h3>';
+                    html += '<table class="pricing-table">';
+                    html += '<thead><tr><th>Item</th><th>Quantity</th><th>Price</th><th>Savings</th></tr></thead><tbody>';
+                    
+                    result.items.forEach(item => {
+                        html += `<tr>
+                            <td>${item.itemName}</td>
+                            <td>${item.quantity}</td>
+                            <td>$${item.totalPrice.toFixed(2)}</td>
+                            <td>${item.savings > 0 ? '$' + item.savings.toFixed(2) : '-'}</td>
+                        </tr>`;
+                    });
+                    
+                    html += '</tbody></table>';
+                }
+                
+                html += '</div>';
+                checkoutResult.innerHTML = html;
+                
+            } catch (error) {
+                showAlert('Error calculating total: ' + error.message, 'error');
+            }
+        }
+        
+        async function updatePrice() {
+            const itemName = document.getElementById('updateItem').value;
+            const newPrice = parseFloat(document.getElementById('newPrice').value);
+            
+            if (isNaN(newPrice) || newPrice < 0) {
+                showAlert('Please enter a valid price', 'error');
+                return;
+            }
+            
+            try {
+                const response = await fetch(`/api/catalog/products/${encodeURIComponent(itemName)}/price`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ 
+                        itemName: itemName, 
+                        price: newPrice 
+                    })
+                });
+                
+                if (response.ok) {
+                    showAlert(`Price updated for ${itemName} to $${newPrice}`);
+                    document.getElementById('newPrice').value = '';
+                } else {
+                    const errorData = await response.json();
+                    showAlert(errorData.error || 'Error updating price', 'error');
+                }
+            } catch (error) {
+                showAlert('Error updating price: ' + error.message, 'error');
+            }
+        }
+        
+        async function updateOffer() {
+            const itemName = document.getElementById('updateOfferItem').value;
+            const newOffer = document.getElementById('newOffer').value;
+            
+            if (!newOffer.trim()) {
+                showAlert('Please enter a valid offer', 'error');
+                return;
+            }
+            
+            try {
+                const response = await fetch(`/api/catalog/products/${encodeURIComponent(itemName)}/offer`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ 
+                        itemName: itemName, 
+                        offer: newOffer 
+                    })
+                });
+                
+                if (response.ok) {
+                    showAlert(`Offer updated for ${itemName} to "${newOffer}"`);
+                    document.getElementById('newOffer').value = '';
+                } else {
+                    const errorData = await response.json();
+                    showAlert(errorData.error || 'Error updating offer', 'error');
+                }
+            } catch (error) {
+                showAlert('Error updating offer: ' + error.message, 'error');
+            }
+        }
+        
+        async function updateQuantity() {
+            const itemName = document.getElementById('updateQuantityItem').value;
+            const newQuantity = parseInt(document.getElementById('newQuantity').value);
+
+            if (isNaN(newQuantity) || newQuantity < 0) {
+                showAlert('Please enter a valid quantity', 'error');
+                return;
+            }
+
+            try {
+                const response = await fetch(`/api/catalog/products/${encodeURIComponent(itemName)}/quantity`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ 
+                        quantity: newQuantity 
+                    })
+                });
+                
+                if (response.ok) {
+                    showAlert(`Quantity updated for ${itemName} to ${newQuantity}`);
+                    document.getElementById('newQuantity').value = '';
+                    // Update the stock quantity displayed on the pricing table
+                    updateStockDisplay(itemName, newQuantity);
+                } else {
+                    const errorData = await response.json();
+                    showAlert(errorData.error || 'Error updating quantity', 'error');
+                }
+            } catch (error) {
+                showAlert('Error updating quantity: ' + error.message, 'error');
+            }
+        }
+        
+        function updateStockDisplay(itemName, newQuantity) {
+            const stockElement = document.getElementById(`${itemName.toLowerCase().replace(/\s/g, '-')}-stock`);
+            if (stockElement) {
+                stockElement.textContent = newQuantity;
+            }
+        }
+        
+        async function refreshProductCatalog() {
+            try {
+                const response = await fetch('/api/catalog/products');
+                const products = await response.json();
+                
+                // Update the pricing table with current quantities
+                products.forEach(product => {
+                    updateStockDisplay(product.name, product.quantity);
+                });
+                
+                showAlert('Product catalog refreshed successfully');
+            } catch (error) {
+                showAlert('Error refreshing product catalog: ' + error.message, 'error');
+            }
+        }
+
+        async function addNewProduct() {
+            const productName = document.getElementById('newProductName').value;
+            const price = parseFloat(document.getElementById('newProductPrice').value);
+            const offer = document.getElementById('newProductOffer').value;
+            const initialQuantity = parseInt(document.getElementById('newProductQuantity').value);
+
+            if (!productName || isNaN(price) || price < 0 || isNaN(initialQuantity) || initialQuantity < 0) {
+                showAlert('Please fill in all fields with valid values', 'error');
+                return;
+            }
+
+            try {
+                const response = await fetch(`/api/catalog/products`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ 
+                        name: productName, 
+                        price: price, 
+                        offer: offer || null, 
+                        quantity: initialQuantity 
+                    })
+                });
+                
+                if (response.ok) {
+                    showAlert(`Product "${productName}" added successfully.`);
+                    document.getElementById('newProductName').value = '';
+                    document.getElementById('newProductPrice').value = '';
+                    document.getElementById('newProductOffer').value = '';
+                    document.getElementById('newProductQuantity').value = '0';
+                    // Optionally, update the stock quantity displayed on the pricing table
+                    document.getElementById(`${productName.toLowerCase().replace(/\s/g, '-')}-stock`).textContent = initialQuantity;
+                } else {
+                    const errorData = await response.json();
+                    showAlert(errorData.error || 'Error adding new product', 'error');
+                }
+            } catch (error) {
+                showAlert('Error adding new product: ' + error.message, 'error');
+            }
+        }
+        
+        async function processPayment() {
+            try {
+                const response = await fetch(`${API_BASE}/checkout`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    }
+                });
+                
+                const result = await response.json();
+                
+                if (response.ok && result.success) {
+                    showAlert(`Payment successful! Purchase ID: ${result.purchaseId}`, 'success');
+                    updateCartSummary();
+                    document.getElementById('checkoutResult').style.display = 'none';
+                } else {
+                    showAlert(result.error || 'Payment failed', 'error');
+                }
+            } catch (error) {
+                showAlert('Error processing payment: ' + error.message, 'error');
+            }
+        }
+        
+        async function loadTransactions() {
+            try {
+                const response = await fetch(`${API_BASE}/purchases`);
+                const purchases = await response.json();
+                
+                const transactionHistory = document.getElementById('transactionHistory');
+                transactionHistory.style.display = 'block';
+                
+                if (purchases.length === 0) {
+                    transactionHistory.innerHTML = '<p>No purchases found.</p>';
+                    return;
+                }
+                
+                let html = '<h3>Recent Purchases:</h3>';
+                html += '<table class="pricing-table">';
+                html += '<thead><tr><th>ID</th><th>Date</th><th>Total</th><th>Savings</th><th>Items</th><th>Status</th></tr></thead><tbody>';
+                
+                purchases.forEach(purchase => {
+                    const date = new Date(purchase.timestamp).toLocaleString();
+                    html += `<tr>
+                        <td>${purchase.id}</td>
+                        <td>${date}</td>
+                        <td>$${purchase.totalAmount.toFixed(2)}</td>
+                        <td>$${purchase.totalSavings.toFixed(2)}</td>
+                        <td>${purchase.totalItems}</td>
+                        <td>${purchase.status}</td>
+                    </tr>`;
+                });
+                
+                html += '</tbody></table>';
+                transactionHistory.innerHTML = html;
+                
+            } catch (error) {
+                showAlert('Error loading purchases: ' + error.message, 'error');
+            }
+        }
+        
+        async function loadRevenueStats() {
+            try {
+                const response = await fetch(`${API_BASE}/revenue`);
+                const stats = await response.json();
+                
+                const transactionHistory = document.getElementById('transactionHistory');
+                transactionHistory.style.display = 'block';
+                
+                let html = '<h3>Revenue Statistics:</h3>';
+                html += '<div class="checkout-summary">';
+                html += `<div class="total">Total Revenue: $${stats.totalRevenue.toFixed(2)}</div>`;
+                html += `<div class="savings">Total Savings Given: $${stats.totalSavings.toFixed(2)}</div>`;
+                html += `<div class="total">Total Purchases: ${stats.totalPurchases}</div>`;
+                html += '</div>';
+                
+                transactionHistory.innerHTML = html;
+                
+            } catch (error) {
+                showAlert('Error loading revenue stats: ' + error.message, 'error');
+            }
+        }
+        
+        // Initialize cart summary on page load
+        document.addEventListener('DOMContentLoaded', updateCartSummary);
+    </script>
+</body>
+</html>
